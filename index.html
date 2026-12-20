@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>PoorviOS 18.0 — 🩷 Edition • 21.12.2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --rose: #e83b72;
+  --rose-deep: #be1d55;
+  --rose-soft: #ffe3ed;
+  --blush: #fff5f8;
+  --cream: #fffaf5;
+  --gold: #d4a34a;
+  --ink: #3c1e2a;
+  --ink-muted: #7a5262;
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --shadow-sm: 0 6px 18px rgba(190, 29, 85, 0.10);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: radial-gradient(circle at 20% 10%, #ffe6ef 0%, #ffd2e2 35%, #fff0f5 70%, #f9e4d4 100%);
+  color: var(--ink);
+}
+#bg-canvas, #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#bg-canvas { z-index: 1; }
+#confetti-canvas { z-index: 999; }
+.os-shell {
+  position: relative; z-index: 2; width: 100%; max-width: 440px; height: 100%; margin: 0 auto;
+  display: flex; flex-direction: column;
+  background: linear-gradient(180deg, rgba(255,245,248,0.88) 0%, rgba(255,232,240,0.84) 100%);
+  box-shadow: 0 0 60px rgba(190, 29, 85, 0.18); overflow: hidden;
+}
+@media (min-width: 480px) {
+  body { display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .os-shell { height: min(860px, 96vh); border-radius: 40px; border: 6px solid rgba(255, 255, 255, 0.85); }
+}
+.status-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 6px; gap: 6px; flex-shrink: 0; z-index: 20; }
+.status-time { font-size: 13px; font-weight: 800; color: var(--ink); min-width: 42px; }
+.dynamic-island {
+  flex: 1; max-width: 224px; background: linear-gradient(90deg, #3c1e2a, #5c243a); color: #fff;
+  font-size: 10.5px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 6px 16px rgba(60, 30, 42, 0.25); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.island-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff6ba0; box-shadow: 0 0 8px #ff6ba0; animation: pulseDot 1.6s infinite; flex-shrink: 0; }
+@keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.7; } }
+.status-actions { display: flex; align-items: center; gap: 5px; }
+.pill-btn {
+  border: 1px solid rgba(232, 59, 114, 0.22); background: rgba(255, 255, 255, 0.85);
+  color: var(--rose-deep); font-size: 10px; font-weight: 700; padding: 5px 8px;
+  border-radius: 999px; cursor: pointer; transition: transform 0.15s ease, background 0.15s ease;
+}
+.pill-btn:active { transform: scale(0.93); }
+.pill-btn.active { background: var(--rose); color: #fff; border-color: var(--rose); }
+.screen {
+  position: absolute; inset: 0; display: none; flex-direction: column;
+  opacity: 0; transform: translateY(10px) scale(0.985);
+  transition: opacity 0.28s ease, transform 0.28s ease; padding-top: 48px; z-index: 5;
+}
+.screen.active { display: flex; opacity: 1; transform: translateY(0) scale(1); }
+#screen-boot, #screen-lock { padding-top: 0; z-index: 30; background: linear-gradient(165deg, #fff0f5 0%, #ffd5e5 45%, #fff3e6 100%); }
+.boot-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; gap: 18px; }
+.boot-badge {
+  font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase;
+  color: var(--rose-deep); background: rgba(255, 255, 255, 0.85); padding: 6px 14px;
+  border-radius: 999px; border: 1px solid rgba(212, 163, 74, 0.4);
+}
+.boot-title {
+  font-family: 'Dancing Script', cursive; font-size: 40px; font-weight: 700;
+  background: linear-gradient(90deg, #be1d55, #d4a34a, #e83b72); -webkit-background-clip: text;
+  background-clip: text; color: transparent; line-height: 1.1;
+}
+.ring-wrap { position: relative; width: 150px; height: 150px; display: flex; align-items: center; justify-content: center; }
+.ring-svg { width: 150px; height: 150px; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(232, 59, 114, 0.14); stroke-width: 10; }
+.ring-prog { fill: none; stroke: url(#ringGrad); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 377; stroke-dashoffset: 0; transition: stroke-dashoffset 0.12s linear; }
+.ring-num { position: absolute; font-size: 36px; font-weight: 800; color: var(--rose-deep); }
+.ring-sub { position: absolute; bottom: 34px; font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.boot-note { font-family: 'Caveat', cursive; font-size: 22px; color: var(--ink); max-width: 280px; }
+.skip-btn {
+  margin-top: 8px; border: none; background: linear-gradient(135deg, var(--rose), var(--rose-deep));
+  color: #fff; font-size: 13px; font-weight: 700; padding: 11px 24px; border-radius: 999px;
+  cursor: pointer; box-shadow: var(--shadow-sm);
+}
+.lock-wrap {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 58px 24px calc(26px + var(--safe-b)); text-align: center;
+}
+.lock-clock { font-size: 56px; font-weight: 800; letter-spacing: -2px; color: var(--ink); line-height: 1; }
+.lock-date { font-size: 13px; font-weight: 700; color: var(--rose-deep); margin-top: 6px; }
+.lock-title { font-family: 'Dancing Script', cursive; font-size: 30px; color: var(--rose-deep); margin-top: 12px; }
+.pin-dots { display: flex; gap: 12px; margin: 14px 0 8px; }
+.pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--rose); background: transparent; transition: background 0.15s ease, transform 0.15s ease; }
+.pin-dot.filled { background: var(--rose); transform: scale(1.12); }
+.pin-dots.shake { animation: shakeX 0.35s ease; }
+@keyframes shakeX { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.hint-btn { border: none; background: transparent; color: var(--ink-muted); font-size: 12px; font-weight: 600; text-decoration: underline; cursor: pointer; margin-bottom: 4px; }
+.hint-text { font-size: 11.5px; font-weight: 600; color: var(--rose-deep); min-height: 16px; }
+.numpad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; margin-top: 8px; }
+.num-key {
+  width: 72px; height: 72px; border-radius: 50%; border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(8px); font-size: 24px; font-weight: 700;
+  color: var(--ink); cursor: pointer; box-shadow: 0 6px 14px rgba(190, 29, 85, 0.08);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.num-key:active { transform: scale(0.92); background: var(--rose-soft); }
+.num-key.ghost { background: transparent; border: none; box-shadow: none; font-size: 14px; color: var(--rose-deep); }
+.home-scroll { flex: 1; overflow-y: auto; padding: 6px 16px calc(20px + var(--safe-b)); display: flex; flex-direction: column; gap: 12px; }
+.hero-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,244,235,0.88));
+  border: 1px solid rgba(212, 163, 74, 0.35); border-radius: 24px; padding: 14px 16px; text-align: center; box-shadow: var(--shadow-sm);
+}
+.hero-kicker { font-size: 10px; font-weight: 800; letter-spacing: 1.4px; color: var(--rose-deep); text-transform: uppercase; }
+.hero-name {
+  font-family: 'Dancing Script', cursive; font-size: 32px; font-weight: 700;
+  background: linear-gradient(90deg, #b88427, #e83b72, #b88427); background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 4s linear infinite; line-height: 1.15;
+}
+@keyframes shimmer { to { background-position: 200% center; } }
+.hero-sub { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; }
+.mascot-stage { display: flex; align-items: center; justify-content: center; height: 152px; position: relative; }
+.shinchan-svg { width: 156px; height: 156px; animation: shinBob 2.6s ease-in-out infinite; filter: drop-shadow(0 10px 16px rgba(190, 29, 85, 0.16)); }
+@keyframes shinBob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-7px) rotate(1.5deg); } }
+.rose-arm { transform-origin: 102px 110px; animation: offerRose 2.2s ease-in-out infinite; }
+@keyframes offerRose { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-9deg); } }
+.float-petal { position: absolute; font-size: 16px; pointer-events: none; animation: floatPetal 3.2s ease-in-out infinite; }
+@keyframes floatPetal { 0%, 100% { transform: translateY(0) scale(0.9); opacity: 0.78; } 50% { transform: translateY(-14px) scale(1.1); opacity: 1; } }
+.app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; padding: 4px 2px; }
+.app-tile { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; transition: transform 0.15s ease; }
+.app-tile:active { transform: scale(0.92); }
+.app-icon {
+  position: relative; width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center;
+  font-size: 28px; box-shadow: 0 10px 20px rgba(190, 29, 85, 0.16); border: 2px solid rgba(255, 255, 255, 0.8);
+}
+.app-badge {
+  position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 999px; background: #2f1420; color: #fff; font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+}
+.app-label { font-size: 11.5px; font-weight: 700; color: var(--ink); text-align: center; }
+.ic-chat { background: linear-gradient(135deg, #ff5d96, #e83b72); }
+.ic-journey { background: linear-gradient(135deg, #ff7ab0, #e64980); }
+.ic-letter { background: linear-gradient(135deg, #f97fa8, #d9386b); }
+.ic-diary { background: linear-gradient(135deg, #d63f7b, #9c2357); }
+.ic-game { background: linear-gradient(135deg, #ffb347, #f07b28); }
+.ic-pdf { background: linear-gradient(135deg, #e7b854, #c98f24); }
+.home-footer { margin-top: auto; text-align: center; font-size: 11px; font-weight: 700; color: var(--ink-muted); padding-top: 6px; }
+.app-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 10px; gap: 8px; flex-shrink: 0; }
+.back-btn { border: 1px solid rgba(232, 59, 114, 0.2); background: rgba(255, 255, 255, 0.9); color: var(--rose-deep); font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.app-title { font-size: 15px; font-weight: 800; color: var(--ink); text-align: center; }
+.chat-body { flex: 1; overflow-y: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
+.msg-row { display: flex; flex-direction: column; max-width: 84%; gap: 3px; }
+.msg-row.me { align-self: flex-start; }
+.msg-row.poorvi { align-self: flex-end; align-items: flex-end; }
+.msg-meta { font-size: 10px; font-weight: 700; color: var(--ink-muted); padding: 0 4px; }
+.msg-bubble { padding: 10px 13px; border-radius: 18px; font-size: 13.5px; line-height: 1.4; box-shadow: 0 4px 12px rgba(190, 29, 85, 0.08); word-break: break-word; }
+.msg-row.me .msg-bubble { background: #fff; color: var(--ink); border-bottom-left-radius: 5px; border: 1px solid rgba(212, 163, 74, 0.25); }
+.msg-row.poorvi .msg-bubble { background: linear-gradient(135deg, #ff4b89, #e83b72); color: #fff; border-bottom-right-radius: 5px; }
+.typing-bubble { font-size: 12px; font-weight: 700; color: var(--rose-deep); background: rgba(255,255,255,0.85); padding: 7px 12px; border-radius: 999px; align-self: flex-start; }
+.chat-dock { background: rgba(255, 255, 255, 0.96); border-top: 1px solid rgba(232, 59, 114, 0.14); padding: 8px 12px calc(10px + var(--safe-b)); display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+.dock-label { font-size: 10px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--rose-deep); text-align: center; }
+.reply-chips { display: flex; flex-direction: column; gap: 5px; }
+.reply-chip { width: 100%; text-align: left; border: 1px solid rgba(232, 59, 114, 0.22); background: #fff; color: var(--ink); font-size: 12px; font-weight: 600; padding: 8px 11px; border-radius: 12px; cursor: pointer; box-shadow: 0 2px 6px rgba(190, 29, 85, 0.05); }
+.reply-chip:active { background: var(--rose-soft); transform: scale(0.985); }
+.custom-chat-row { display: flex; gap: 6px; align-items: center; }
+.custom-chat-input { flex: 1; border: 1px solid rgba(232, 59, 114, 0.25); background: #fff8fa; border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-family: inherit; color: var(--ink); outline: none; }
+.custom-chat-input:focus { border-color: var(--rose); background: #fff; }
+.custom-send-btn { border: none; background: linear-gradient(135deg, #ff4b89, #be1d55); color: #fff; font-size: 12px; font-weight: 800; padding: 8px 14px; border-radius: 999px; cursor: pointer; flex-shrink: 0; }
+.sticker-voice-row { display: flex; align-items: center; gap: 5px; }
+.sticker-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(232, 59, 114, 0.15); background: #fff8fa; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+.voice-btn { flex: 1; border: none; background: linear-gradient(135deg, #ff4d8b, #be1d55); color: #fff; font-size: 12px; font-weight: 800; height: 34px; padding: 0 10px; border-radius: 999px; cursor: pointer; box-shadow: var(--shadow-sm); white-space: nowrap; }
+.voice-btn.recording { background: linear-gradient(135deg, #3c1e2a, #be1d55); animation: pulseDot 1s infinite; }
+.scroll-pad { flex: 1; overflow-y: auto; padding: 4px 14px calc(24px + var(--safe-b)); display: flex; flex-direction: column; gap: 12px; }
+.chand-note { background: #fff; border-radius: 20px; padding: 14px 16px; border: 1px solid rgba(212, 163, 74, 0.3); font-family: 'Caveat', cursive; font-size: 20px; line-height: 1.3; color: var(--ink); text-align: center; box-shadow: var(--shadow-sm); }
+.polaroid-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.polaroid { background: #fff; padding: 8px 8px 10px; border-radius: 12px; box-shadow: 0 8px 18px rgba(190, 29, 85, 0.12); border: 1px solid rgba(212, 163, 74, 0.25); display: flex; flex-direction: column; gap: 6px; }
+.polaroid-frame { width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; border: 2px dashed rgba(232, 59, 114, 0.3); background: #fff5f8; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; font-size: 26px; }
+.polaroid-frame img { width: 100%; height: 100%; object-fit: cover; }
+.polaroid-actions { display: flex; justify-content: space-between; gap: 4px; }
+.mini-btn { flex: 1; font-size: 10px; font-weight: 700; padding: 4px 6px; border-radius: 8px; border: 1px solid rgba(232, 59, 114, 0.2); background: #fff8fa; color: var(--rose-deep); cursor: pointer; }
+.candle-strip { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: 16px; padding: 8px 14px; border: 1px solid rgba(212, 163, 74, 0.35); box-shadow: var(--shadow-sm); cursor: pointer; }
+.candle-text { font-size: 12px; font-weight: 700; color: var(--rose-deep); }
+.candle-icon { font-size: 28px; transition: transform 0.2s ease, opacity 0.2s ease; }
+.candle-icon.out { opacity: 0.45; transform: scale(0.9); }
+.parchment {
+  background: repeating-linear-gradient(#fffaf5, #fffaf5 25px, rgba(232, 59, 114, 0.12) 26px);
+  border-radius: 20px; padding: 14px 16px; border: 1px solid rgba(212, 163, 74, 0.4); box-shadow: var(--shadow-sm);
+  font-family: 'Caveat', cursive; font-size: clamp(16.5px, 4.4vw, 19.5px); line-height: 1.35; color: var(--ink);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.parchment h2 { font-family: 'Dancing Script', cursive; font-size: 25px; color: var(--rose-deep); margin-bottom: 2px; }
+.primary-btn { width: 100%; border: none; background: linear-gradient(135deg, #ff4b89, #be1d55); color: #fff; font-size: 13px; font-weight: 800; padding: 12px; border-radius: 999px; cursor: pointer; box-shadow: var(--shadow-sm); }
+.secondary-btn { width: 100%; border: 1px solid rgba(232, 59, 114, 0.3); background: #fff; color: var(--rose-deep); font-size: 12.5px; font-weight: 700; padding: 10px; border-radius: 999px; cursor: pointer; }
+.btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.diary-card { background: #fffaf5; border-radius: 20px; padding: 14px; border: 1px solid rgba(212, 163, 74, 0.4); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px; }
+.diary-input { width: 100%; border: none; border-bottom: 1.5px solid rgba(232, 59, 114, 0.25); background: transparent; font-family: 'Dancing Script', cursive; font-size: 24px; font-weight: 700; color: var(--rose-deep); padding: 4px 2px; outline: none; }
+.prompt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.prompt-chip { border: 1px solid rgba(232, 59, 114, 0.22); background: #fff; color: var(--rose-deep); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+.diary-area {
+  width: 100%; min-height: 200px; border: 1px solid rgba(212, 163, 74, 0.3); border-radius: 12px; padding: 12px;
+  font-family: 'Caveat', cursive; font-size: 20px; line-height: 1.4; color: var(--ink);
+  background: repeating-linear-gradient(#fffdf9, #fffdf9 27px, rgba(232, 59, 114, 0.1) 28px); outline: none; resize: vertical;
+}
+.diary-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--ink-muted); }
+.game-rules { background: #fff; border-radius: 16px; padding: 10px 14px; border: 1px solid rgba(212, 163, 74, 0.35); font-size: 12px; line-height: 1.45; color: var(--ink); }
+.game-stage {
+  position: relative; width: 100%; height: 360px; border-radius: 20px;
+  background: linear-gradient(180deg, #fff5f8 0%, #ffe3ed 100%);
+  border: 2px solid rgba(212, 163, 74, 0.4); overflow: hidden; touch-action: none; box-shadow: var(--shadow-sm);
+}
+.basket {
+  position: absolute; bottom: 12px; left: 50%; transform: translate3d(-50%, 0, 0);
+  width: 68px; height: 36px; border-radius: 14px; background: linear-gradient(135deg, #e83b72, #be1d55);
+  color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px;
+  box-shadow: 0 6px 14px rgba(190, 29, 85, 0.25); pointer-events: none; will-change: left;
+}
+.drop-item {
+  position: absolute; top: 0; left: 0; font-size: 26px; line-height: 1;
+  width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  user-select: none; pointer-events: none; will-change: transform;
+}
+.game-overlay {
+  position: absolute; inset: 0; background: rgba(255, 245, 248, 0.92);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center;
+}
+.game-overlay h3 { font-family: 'Dancing Script', cursive; font-size: 32px; color: var(--rose-deep); }
+.toast {
+  position: fixed; top: 62px; left: 50%; transform: translateX(-50%) translateY(-16px);
+  background: #3c1e2a; color: #fff; font-size: 12px; font-weight: 700; padding: 8px 16px; border-radius: 999px;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 1000; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media print {
+  @page { margin: 12mm; size: A4 portrait; }
+  body, html { background: #fff !important; overflow: visible !important; height: auto !important; }
+  #bg-canvas, #confetti-canvas, .status-bar, .app-header, .candle-strip, .no-print, .toast { display: none !important; }
+  .os-shell { max-width: 100% !important; height: auto !important; border: none !important; box-shadow: none !important; background: #fff !important; }
+  .screen { display: none !important; position: static !important; opacity: 1 !important; transform: none !important; padding: 0 !important; }
+  body.print-letter #screen-letter { display: block !important; }
+  body.print-journey #screen-diary { display: block !important; }
+  .parchment, .diary-card { box-shadow: none !important; border: 1.5px solid #d4a34a !important; page-break-inside: avoid; }
+  .diary-area { border: none !important; min-height: 400px !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+<div id="toast" class="toast"></div>
+<div class="os-shell">
+  <div class="status-bar no-print">
+    <div id="status-time" class="status-time">00:00</div>
+    <div class="dynamic-island"><span class="island-dot"></span><span id="island-text">21 Dec • 18th Birthday</span></div>
+    <div class="status-actions">
+      <button id="btn-preview-day" class="pill-btn" type="button">21 Dec</button>
+      <button id="btn-lock" class="pill-btn" type="button" title="Lock">🔒</button>
+    </div>
+  </div>
+  <section id="screen-boot" class="screen active">
+    <div class="boot-wrap">
+      <div class="boot-badge">PoorviOS 18.0 • 🩷 Edition</div>
+      <div class="boot-title">Prime Minister Jiiiiii</div>
+      <div class="ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 140 140" aria-hidden="true">
+          <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ff4b89" /><stop offset="100%" stop-color="#d4a34a" /></linearGradient></defs>
+          <circle class="ring-bg" cx="70" cy="70" r="60" /><circle id="boot-ring" class="ring-prog" cx="70" cy="70" r="60" />
+        </svg>
+        <div id="boot-count" class="ring-num">10</div><div class="ring-sub">seconds</div>
+      </div>
+      <div class="boot-note">21 December 2026 ke liye ek chhota sa pyaara surprise ready ho raha hai... 🎂🩷</div>
+      <button id="btn-skip-boot" class="skip-btn" type="button">Skip Timer →</button>
+    </div>
+  </section>
+  <section id="screen-lock" class="screen">
+    <div class="lock-wrap">
+      <div><div id="lock-clock" class="lock-clock">00:00</div><div class="lock-date">Monday, 21 December 2026</div><div class="lock-title">Enter Birthday PIN</div></div>
+      <div>
+        <div id="pin-dots" class="pin-dots"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+        <button id="btn-hint" class="hint-btn" type="button">Need a clue?</button><div id="hint-text" class="hint-text"></div>
+      </div>
+      <div id="numpad" class="numpad">
+        <button class="num-key" data-key="1" type="button">1</button><button class="num-key" data-key="2" type="button">2</button><button class="num-key" data-key="3" type="button">3</button>
+        <button class="num-key" data-key="4" type="button">4</button><button class="num-key" data-key="5" type="button">5</button><button class="num-key" data-key="6" type="button">6</button>
+        <button class="num-key" data-key="7" type="button">7</button><button class="num-key" data-key="8" type="button">8</button><button class="num-key" data-key="9" type="button">9</button>
+        <button class="num-key ghost" data-key="C" type="button">Clear</button><button class="num-key" data-key="0" type="button">0</button><button class="num-key ghost" data-key="B" type="button">⌫</button>
+      </div>
+    </div>
+  </section>
+  <section id="screen-home" class="screen">
+    <div class="home-scroll">
+      <div class="hero-card"><div class="hero-kicker">21 December 2026 • 18th Birthday</div><div class="hero-name">Prime Minister Jiiiiii</div><div class="hero-sub">Happy 18th Birthday, Poorvi 🩷</div></div>
+      <div class="mascot-stage" aria-label="Shinchan offering a red rose bouquet">
+        <span class="float-petal" style="left:16%; top:24%; animation-delay:0s;">🌹</span><span class="float-petal" style="right:18%; top:18%; animation-delay:0.8s;">✨</span>
+        <span class="float-petal" style="left:22%; bottom:18%; animation-delay:1.4s;">🩷</span><span class="float-petal" style="right:20%; bottom:24%; animation-delay:2.1s;">🌸</span>
+        <svg class="shinchan-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+          <path d="M40 62 C36 28, 120 28, 118 62 C112 46, 46 46, 40 62Z" fill="#23181a"/>
+          <circle cx="38" cy="70" r="10" fill="#ffd9b3"/><circle cx="118" cy="70" r="10" fill="#ffd9b3"/>
+          <ellipse cx="78" cy="72" rx="40" ry="34" fill="#ffd9b3"/>
+          <path d="M52 54 Q61 48 69 54" stroke="#23181a" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+          <path d="M87 54 Q95 48 104 54" stroke="#23181a" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+          <circle cx="62" cy="67" r="5" fill="#23181a"/><circle cx="63.5" cy="65.5" r="1.6" fill="#fff"/>
+          <circle cx="94" cy="67" r="5" fill="#23181a"/><circle cx="95.5" cy="65.5" r="1.6" fill="#fff"/>
+          <ellipse cx="50" cy="80" rx="8" ry="4.5" fill="#ff9eb5" opacity="0.7"/><ellipse cx="106" cy="80" rx="8" ry="4.5" fill="#ff9eb5" opacity="0.7"/>
+          <path d="M70 84 Q78 92 86 84" stroke="#be1d55" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M52 104 L104 104 L112 134 L44 134 Z" fill="#e83b72"/><rect x="48" y="132" width="60" height="16" rx="5" fill="#ffd447"/>
+          <path d="M52 110 Q38 122 44 132" stroke="#ffd9b3" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <g class="rose-arm">
+            <path d="M102 110 Q122 104 130 88" stroke="#ffd9b3" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <path d="M124 96 L118 76 L144 74 L138 96 Z" fill="#fff5f8" stroke="#d4a34a" stroke-width="1.3"/>
+            <path d="M130 88 L136 58" stroke="#2e8b57" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M133 76 Q145 71 143 82 Q137 84 133 76Z" fill="#3cb371"/>
+            <circle cx="136" cy="56" r="10.5" fill="#e61c5d"/><circle cx="127" cy="61" r="7.5" fill="#ff4d85"/>
+            <circle cx="145" cy="61" r="7.5" fill="#ff4d85"/><circle cx="136" cy="56" r="4.2" fill="#ffc2d6"/>
+          </g>
+        </svg>
+      </div>
+      <div class="app-grid">
+        <button class="app-tile" data-open="screen-chat" type="button"><div class="app-icon ic-chat">💬<span class="app-badge">1</span></div><span class="app-label">Google Chat</span></button>
+        <button class="app-tile" data-open="screen-journey" type="button"><div class="app-icon ic-journey">📸<span class="app-badge">2</span></div><span class="app-label">Our Journey</span></button>
+        <button class="app-tile" data-open="screen-letter" type="button"><div class="app-icon ic-letter">💌<span class="app-badge">3</span></div><span class="app-label">18th Letter</span></button>
+        <button class="app-tile" data-open="screen-diary" type="button"><div class="app-icon ic-diary">✍️<span class="app-badge">4</span></div><span class="app-label">Hamari Journey</span></button>
+        <button class="app-tile" data-open="screen-game" type="button"><div class="app-icon ic-game">🏆<span class="app-badge">5</span></div><span class="app-label">30s Game</span></button>
+        <button class="app-tile" id="btn-pdf-tile" type="button"><div class="app-icon ic-pdf">📄<span class="app-badge">6</span></div><span class="app-label">Save PDF</span></button>
+      </div>
+      <div class="home-footer">Made with 🩷 • 21.12.2026</div>
+    </div>
+  </section>
+  <section id="screen-chat" class="screen">
+    <div class="app-header"><button class="back-btn" data-open="screen-home" type="button">← Home</button><div class="app-title">Google Chat 💬</div><button id="btn-clear-chat" class="back-btn" type="button">Clear</button></div>
+    <div id="chat-body" class="chat-body"></div>
+    <div class="chat-dock">
+      <div id="dock-label" class="dock-label">Tap a reply or type your own 🩷</div><div id="reply-chips" class="reply-chips"></div>
+      <form id="custom-chat-form" class="custom-chat-row" autocomplete="off"><input id="custom-chat-input" class="custom-chat-input" type="text" placeholder="Apni marzi ka reply likho..." /><button class="custom-send-btn" type="submit">Send</button></form>
+      <div class="sticker-voice-row">
+        <button class="sticker-btn" data-sticker="🎂" type="button">🎂</button><button class="sticker-btn" data-sticker="🩷" type="button">🩷</button>
+        <button class="sticker-btn" data-sticker="✨" type="button">✨</button><button class="sticker-btn" data-sticker="🥰" type="button">🥰</button>
+        <button class="sticker-btn" data-sticker="🥳" type="button">🥳</button><button class="sticker-btn" data-sticker="👑" type="button">👑</button>
+        <button id="btn-voice" class="voice-btn" type="button">🎤 Bol kar</button>
+      </div>
+    </div>
+  </section>
+  <section id="screen-journey" class="screen">
+    <div class="app-header"><button class="back-btn" data-open="screen-home" type="button">← Home</button><div class="app-title">Our Journey 📸</div><span style="width:52px"></span></div>
+    <div class="scroll-pad">
+      <div class="chand-note">Apni photo share na krne wlii Prime Minister Jiiii, aap photo nhi doge toh chalega — jaanta hu ki aapko dar lgta h jo ki alag point of view se sahi bhi h, but mere sath nhi naa! Khair... apni photo khud upload kro, like <strong>Chand Chand ko upload krega 🌙🩷</strong></div>
+      <div id="polaroid-grid" class="polaroid-grid"></div><input id="photo-input" type="file" accept="image/*" style="display:none" />
+    </div>
+  </section>
+  <section id="screen-letter" class="screen">
+    <div class="app-header no-print"><button class="back-btn" data-open="screen-home" type="button">← Home</button><div class="app-title">18th Letter 💌</div><span style="width:52px"></span></div>
+    <div class="scroll-pad">
+      <div id="candle-strip" class="candle-strip no-print"><div id="candle-text" class="candle-text">Tap to blow out your 18th candle &amp; make a wish ✨</div><div id="candle-icon" class="candle-icon">🕯️</div></div>
+      <article class="parchment">
+        <h2>Dear Prime Minister Jiiiiii,</h2>
+        <p>Happy 18th Birthday, Poorvi! 🩷 Do mahine pehle ek random chit-chat website se shuru hui hamari baat—jahan abhi tak sirf photos mein hi dekha hai ek doosre ko—aaj roz ki padhai, faltu baatein aur pyar bhari baaton ka sabse accha hissa ban gayi hai.</p>
+        <p>Tu sab cheez mein best hai — padhai mein bhi aur baat-cheet mein bhi, aur har chhoti cheez mein apni ek alag chamak rakhti hai.</p>
+        <p>Tu kabhi apne aap ko kam mat samajhna, Poorvi—tu genuinely special hai. Tu jitni smart, kind aur awesome hai, uska 10% bhi khud ko credit nahi deti.</p>
+        <p>Tera 18th year hansi, masti aur dher saari achievements se bhara rahe—aur aage jab tere Pre-Boards aur Boards aayein, unme bhi tu effortlessly top kare, Prime Minister Jiiiiii! 🎂🏆✨</p>
+        <p style="text-align:right; color:#be1d55; font-weight:700;">Always cheering for you 🩷</p>
+      </article>
+      <button id="btn-print-letter" class="primary-btn no-print" type="button">Download Handwritten PDF 📄</button>
+    </div>
+  </section>
+  <section id="screen-diary" class="screen">
+    <div class="app-header no-print"><button class="back-btn" data-open="screen-home" type="button">← Home</button><div class="app-title">Hamari Journey ✍️</div><span style="width:52px"></span></div>
+    <div class="scroll-pad">
+      <div class="diary-card">
+        <input id="diary-title" class="diary-input" type="text" value="Hamari Journey — 21.12.2026" />
+        <div class="prompt-row no-print">
+          <button class="prompt-chip" data-prompt="Pehli baat jo mujhe yaad hai: " type="button">+ Pehli baat...</button>
+          <button class="prompt-chip" data-prompt="Hamari sabse funny memory: " type="button">+ Best memory...</button>
+          <button class="prompt-chip" data-prompt="18th birthday pe ek promise: " type="button">+ Ek promise...</button>
+        </div>
+        <textarea id="diary-area" class="diary-area" placeholder="Poorvi, apni taraf se hamari journey yahan likho..."></textarea>
+        <div class="diary-meta no-print"><span id="diary-count">0 words • 0 chars</span><span>Auto-saved 🩷</span></div>
+      </div>
+      <div class="btn-pair no-print"><button id="btn-save-diary" class="secondary-btn" type="button">Save Entry ✨</button><button id="btn-copy-diary" class="secondary-btn" type="button">Copy to Share 📋</button></div>
+      <button id="btn-print-diary" class="primary-btn no-print" type="button">Download Journey PDF 📄</button>
+    </div>
+  </section>
+  <section id="screen-game" class="screen">
+    <div class="app-header"><button class="back-btn" data-open="screen-home" type="button">← Home</button><div class="app-title">30s Birthday Catch 🏆</div><span id="game-timer" class="pill-btn">30.0s</span></div>
+    <div class="scroll-pad">
+      <div class="game-rules">
+        <div style="display:flex; justify-content:space-between; font-weight:800; color:#be1d55; margin-bottom:4px;"><span id="game-best">Best: 0</span><span id="game-score">Score: 0</span></div>
+        • Slide or drag inside the box for <strong>30.0 seconds</strong> to catch treats (🎂 👑 🩷 ✨).<br />• Dodge the little bombs (💣) to keep your score high!
+      </div>
+      <div id="game-stage" class="game-stage">
+        <div id="basket" class="basket">🧺</div>
+        <div id="game-overlay" class="game-overlay">
+          <div style="font-size:44px;">🎂🏆</div><h3>Ready, Poorvi?</h3>
+          <p style="font-size:12.5px; color:#7a5262;">Catch as many birthday treats as you can in 30 seconds!</p>
+          <button id="btn-start-game" class="primary-btn" style="max-width:180px;" type="button">Start 30s Game ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+(function () {
+  'use strict';
+  const CORRECT_PIN = '211226';
+  const STORAGE_CHAT = 'poorvi_os_chat_v10';
+  const STORAGE_PHOTOS = 'poorvi_os_10_photos';
+  const STORAGE_DIARY = 'poorvi_os_10_diary';
+  const STORAGE_BEST = 'poorvi_os_10_best';
+  let audioCtx = null, preview21Dec = false, midnightCelebrated = false, pinBuffer = '', bootInterval = null, activePhotoIdx = 0, isTyping = false, typingTimer = null, usedFallbackIndices = [];
+  function safeGet(key, fallback) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; } }
+  function safeSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function playTone(freq, dur, type) {
+    try {
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (!audioCtx) return; if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type || 'sine'; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  function showToast(msg) {
+    const el = document.getElementById('toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(showToast._timer); showToast._timer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function initCanvas() {
+    const bg = document.getElementById('bg-canvas'); if (!bg) return; const ctx = bg.getContext('2d');
+    const resize = () => { bg.width = window.innerWidth; bg.height = window.innerHeight; };
+    resize(); window.addEventListener('resize', resize);
+    const petals = Array.from({ length: 18 }, () => ({ x: Math.random() * bg.width, y: Math.random() * bg.height, r: 3 + Math.random() * 4, vy: 0.4 + Math.random() * 0.7, vx: -0.3 + Math.random() * 0.6, c: Math.random() > 0.4 ? 'rgba(232,59,114,0.22)' : 'rgba(212,163,74,0.28)' }));
+    function draw() {
+      ctx.clearRect(0, 0, bg.width, bg.height);
+      for (const p of petals) { p.y += p.vy; p.x += p.vx; if (p.y > bg.height + 10) { p.y = -10; p.x = Math.random() * bg.width; } ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = p.c; ctx.fill(); }
+      requestAnimationFrame(draw);
+    }
+    draw();
+  }
+  function burstConfetti() {
+    const c = document.getElementById('confetti-canvas'); if (!c) return; const ctx = c.getContext('2d');
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    const colors = ['#ff4b89', '#d4a34a', '#ffd166', '#ff85b3', '#ffffff'];
+    const parts = Array.from({ length: 70 }, () => ({ x: c.width / 2, y: c.height / 2, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.8) * 14, size: 5 + Math.random() * 5, color: colors[Math.floor(Math.random() * colors.length)], life: 70 + Math.random() * 30 }));
+    let frame = 0;
+    function step() {
+      frame++; ctx.clearRect(0, 0, c.width, c.height); let alive = false;
+      for (const p of parts) { if (p.life <= 0) continue; alive = true; p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.life--; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); }
+      if (alive && frame < 140) requestAnimationFrame(step); else ctx.clearRect(0, 0, c.width, c.height);
+    }
+    step();
+  }
+  function showScreen(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active')); const target = document.getElementById(id); if (target) target.classList.add('active'); }
+  function updateClocks() {
+    const now = new Date(), hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
+    const tEl = document.getElementById('status-time'), lEl = document.getElementById('lock-clock');
+    if (tEl) tEl.textContent = hh + ':' + mm; if (lEl) lEl.textContent = hh + ':' + mm;
+    const island = document.getElementById('island-text'); if (!island) return;
+    if (preview21Dec) { island.textContent = 'Happy 18th Birthday! 🎂'; return; }
+    const target = new Date(2026, 11, 21, 0, 0, 0), diff = target - now;
+    if (diff <= 0) { island.textContent = 'Happy 18th Birthday! 🎂'; if (!midnightCelebrated) { midnightCelebrated = true; burstConfetti(); } }
+    else {
+      const totalMins = Math.floor(diff / 60000), h = Math.floor(totalMins / 60), m = totalMins % 60;
+      if (h < 24) island.textContent = h + 'h ' + m + 'm to 18th 🎂';
+      else island.textContent = Math.floor(h / 24) + 'd ' + (h % 24) + 'h to 21 Dec • 18th';
+    }
+  }
+  function startBootTimer() {
+    const ring = document.getElementById('boot-ring'), countEl = document.getElementById('boot-count'), total = 10, start = Date.now(), circ = 377;
+    bootInterval = setInterval(() => {
+      const elapsed = (Date.now() - start) / 1000, rem = Math.max(0, total - elapsed);
+      if (countEl) countEl.textContent = String(Math.ceil(rem));
+      if (ring) ring.style.strokeDashoffset = String((elapsed / total) * circ);
+      if (rem <= 0) { clearInterval(bootInterval); burstConfetti(); playTone(660, 0.25); showScreen('screen-lock'); }
+    }, 100);
+  }
+  function skipBoot() { clearInterval(bootInterval); showScreen('screen-lock'); }
+  function renderDots(shake) {
+    const wrap = document.getElementById('pin-dots'); if (!wrap) return;
+    wrap.querySelectorAll('.pin-dot').forEach((d, i) => d.classList.toggle('filled', i < pinBuffer.length));
+    if (shake) { wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake'); }
+  }
+  function handlePinKey(k) {
+    if (k === 'C') { pinBuffer = ''; renderDots(false); return; }
+    if (k === 'B') { pinBuffer = pinBuffer.slice(0, -1); renderDots(false); return; }
+    if (pinBuffer.length >= 6) return; pinBuffer += k; playTone(440 + pinBuffer.length * 40, 0.08); renderDots(false);
+    if (pinBuffer.length === 6) {
+      if (pinBuffer === CORRECT_PIN) { burstConfetti(); playTone(784, 0.25); setTimeout(() => { pinBuffer = ''; renderDots(false); showScreen('screen-home'); }, 280); }
+      else { playTone(180, 0.25, 'sawtooth'); showToast('Oops! Try again 🩷'); renderDots(true); setTimeout(() => { pinBuffer = ''; renderDots(false); }, 380); }
+    }
+  }
+  const INITIAL_GREETING = 'Happy 18th Birthday, Prime Minister Jiiiiii! 🎂🩷✨ Finally official 18 ki ho gayi!';
+  const CHAT_FLOW = {
+    start: [
+      { label: 'Aww thank you so much! 🩷', reply: 'Always welcome, Prime Minister Jiiiiii! Aaj aapka royal din hai, poora enjoy karo ✨👑', next: 'stage2_thanks' },
+      { label: 'Finally 18 ki ho gayi hehe 👑', reply: 'Officially badi ho gayi ab, par mere liye toh abhi bhi wahi cute Prime Minister Jiiiiii ho! 😌🩷', next: 'stage2_18' },
+      { label: 'Ab toh party deni padegi mujhe! 🥳', reply: 'Bilkul! Prime Minister banne ki aur 18th birthday ki double treat toh banti hai aapki taraf se! 🍰😂', next: 'stage2_party' }
+    ],
+    stage2_thanks: [
+      { label: 'Bilkul! Waise meri taraf se party toh banti hai ab 🥳', reply: 'Haan ji! Prime Minister Jiiiiii ki taraf se treat toh kabhi mana nahi karunga! 🍗✨', next: 'stage3' },
+      { label: 'Haan ji, aaj full royal treatment chahiye 👑', reply: 'Aapka hukum sar aankhon par! Aaj saari wishes poori hongi aapki ✨🩷', next: 'stage3' },
+      { label: 'Tumhare wish se din aur special ho gaya 😊', reply: 'Bas aapki ek smile mil jaye toh birthday wish successful ho gayi! 🩷✨', next: 'stage3' }
+    ],
+    stage2_18: [
+      { label: 'Zyada chhoti mat bolo ab, 18 ki hoon! 😤', reply: 'Achha baba sorry! Par gussa karte hue bhi cute hi lagti ho, kya karun! 😂🩷', next: 'stage3' },
+      { label: 'Hehe thank you! Tum bhi kam nahi ho ✨', reply: 'Aakhir dost kiska hoon! Prime Minister Jiiiiii ki company ka asar hai sab 😊👑', next: 'stage3' },
+      { label: 'Aaj toh full royal treatment chahiye 👑', reply: 'Aapka hukum sar aankhon par! Aaj saari wishes poori hongi aapki ✨🩷', next: 'stage3' }
+    ],
+    stage2_party: [
+      { label: 'Done! Chicken & Paneer party meri taraf se 🍗', reply: 'Wah! Prime Minister Jiiiiii ne dil jeet liya, ab bas date fix karni hai! 🔥😋', next: 'stage3' },
+      { label: 'Pehle gift lao fir party milegi 🎁😂', reply: 'Yeh poori OS aapka pehla gift hai, baaki treat ke baad pakka! 🩷✨', next: 'stage3' },
+      { label: 'Bilkul, tumhare liye toh double party! 🥳', reply: 'Bas yahi sunna tha! Aap jaisa dost aur PM milna kismat ki baat hai 😊👑', next: 'stage3' }
+    ],
+    stage3: [
+      { label: 'Photo toh abhi bhi nahi dungi 🙈', reply: 'Koi baat nahi, jab khud comfort feel ho tab Chand khud apni jhalak dikhayega! 🌙🩷', next: 'stage4' },
+      { label: 'Do mahine mein hi itni achhi dosti ho gayi 💫', reply: 'Sahi mein, random chat se shuru hokar ab roz ki baat din ka sabse best part ban gayi hai 🩷✨', next: 'stage4' },
+      { label: 'Tumhare sath baat karke hamesha achha lagta hai 😊', reply: 'Mere sath bhi bilkul waisa hi hai, Poorvi—aapki baatein har tension gayab kar deti hain 🩷✨', next: 'stage4' }
+    ],
+    stage4: [
+      { label: 'Boards mein bhi top karna hai ab 🏆', reply: 'Likh ke le lo, Pre-Boards aur Boards dono mein Prime Minister Jiiiiii hi top karegi! 📚✨', next: 'stage4' },
+      { label: 'Chalo ab cake cut karne ka time ho gaya 🎂', reply: 'Happy 18th Birthday once again, Poorvi! Wish maangna mat bhoolna ✨🩷🎂', next: 'stage4' },
+      { label: 'Best birthday ever! Thank you so much 🩷', reply: 'Always cheering for you, Prime Minister Jiiiiii! Khush raho hamesha 👑🩷✨', next: 'stage4' }
+    ]
+  };
+  const STICKER_REPLIES = {
+    '🎂': 'Cake bhej diya! Virtual bite toh le liya, ab Prime Minister Jiiiiii ki party ka wait hai 🎂🍰🩷',
+    '🩷': 'Yeh pink heart seedha dil tak gaya, Prime Minister Jiiiiii! 🩷✨',
+    '✨': 'Bilkul aise hi hamesha chamakti aur muskurati rehna, Poorvi! ✨👑',
+    '🥰': 'Hehe blush mode ON! Aaj ke din ka sabse cute reaction hai yeh 🥰🩷',
+    '🥳': 'Full party vibes! Happy 18th Birthday celebration ab shuru hui hai 🥳🎉',
+    '👑': 'Long live Prime Minister Jiiiiii! Yeh royal crown sirf aap par hi suit karta hai 👑💫'
+  };
+  function nowHHMM() { const n = new Date(); return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0'); }
+  function createFreshChatState() { return { node: 'start', messages: [{ who: 'me', text: INITIAL_GREETING, time: nowHHMM() }] }; }
+  let chatState = (function () {
+    const saved = safeGet(STORAGE_CHAT, null);
+    if (saved && Array.isArray(saved.messages) && saved.messages.length > 0 && CHAT_FLOW[saved.node]) return saved;
+    const fresh = createFreshChatState(); safeSet(STORAGE_CHAT, fresh); return fresh;
+  })();
+  function renderChat() {
+    const body = document.getElementById('chat-body'), chips = document.getElementById('reply-chips'), labelEl = document.getElementById('dock-label');
+    if (!body || !chips || !labelEl) return;
+    body.innerHTML = '';
+    for (const m of chatState.messages) {
+      const row = document.createElement('div'); row.className = 'msg-row ' + m.who;
+      const meta = document.createElement('div'); meta.className = 'msg-meta'; meta.textContent = (m.who === 'me' ? 'From Me • 18th Wish' : 'Poorvi 👑') + ' • ' + m.time;
+      const bubble = document.createElement('div'); bubble.className = 'msg-bubble'; bubble.textContent = m.text;
+      row.appendChild(meta); row.appendChild(bubble); body.appendChild(row);
+    }
+    if (isTyping) { const t = document.createElement('div'); t.className = 'typing-bubble'; t.textContent = 'From Me is typing...'; body.appendChild(t); }
+    body.scrollTop = body.scrollHeight;
+    const options = CHAT_FLOW[chatState.node] || CHAT_FLOW.start;
+    labelEl.textContent = 'Tap a reply or type your own 🩷'; chips.innerHTML = '';
+    for (const item of options) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'reply-chip'; btn.textContent = item.label; btn.disabled = isTyping;
+      btn.addEventListener('click', () => { if (!isTyping) sendPoorviMessage(item.label, item.reply, item.next); });
+      chips.appendChild(btn);
+    }
+    const ci = document.getElementById('custom-chat-input'), cs = document.querySelector('#custom-chat-form .custom-send-btn');
+    if (ci) ci.disabled = isTyping; if (cs) cs.disabled = isTyping;
+  }
+  function sendPoorviMessage(userText, exactReplyText, nextNodeKey) {
+    if (isTyping) return;
+    chatState.messages.push({ who: 'poorvi', text: userText, time: nowHHMM() });
+    if (nextNodeKey && CHAT_FLOW[nextNodeKey]) chatState.node = nextNodeKey;
+    safeSet(STORAGE_CHAT, chatState); isTyping = true; playTone(540, 0.08); renderChat();
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+      isTyping = false; chatState.messages.push({ who: 'me', text: exactReplyText, time: nowHHMM() });
+      safeSet(STORAGE_CHAT, chatState); playTone(660, 0.09); renderChat();
+    }, 620);
+  }
+  const CUSTOM_FALLBACK_POOL = [
+    'Haha fair point, Prime Minister Jiiiiii! Aapke saath baat karke hamesha din light ho jata hai 🩷✨',
+    'Sahi pakde! 18th birthday pe aapki har line extra special lag rahi hai 👑😊',
+    'Noted in the royal files! Ab bas aapki smile aur celebration baaki hai 🎉🩷',
+    'Arre wah, full confidence mode! Aise hi hamesha unapologetically awesome raho ✨🔥',
+    'Bas isi energy ke saath aage badho, Poorvi—duniya apne aap impress ho jayegi 💫🩷'
+  ];
+  function normalizeChatText(input) { return String(input || '').toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
+  function hasAnyWord(normalized, words) { return words.some((w) => new RegExp('(?:^|\\s)' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\s|$)', 'u').test(normalized)); }
+  function nextNonRepeatingFallback() {
+    if (usedFallbackIndices.length >= CUSTOM_FALLBACK_POOL.length) usedFallbackIndices = [];
+    const avail = CUSTOM_FALLBACK_POOL.map((_, i) => i).filter((i) => !usedFallbackIndices.includes(i));
+    const chosen = avail[Math.floor(Math.random() * avail.length)]; usedFallbackIndices.push(chosen);
+    return CUSTOM_FALLBACK_POOL[chosen];
+  }
+  function getSmartCustomReply(rawText) {
+    const norm = normalizeChatText(rawText); if (!norm) return nextNonRepeatingFallback();
+    if (hasAnyWord(norm, ['party', 'treat', 'chicken', 'paneer', 'dinner', 'pizza', 'burger', 'khana'])) return 'Deal pakki! 18th birthday ki party toh Prime Minister Jiiiiii ki taraf se hi banti hai—date aur jagah aap decide karo 🍗🥳';
+    if (hasAnyWord(norm, ['photo', 'pic', 'pics', 'selfie', 'chand', 'camera', 'dikhao'])) return 'Zero pressure, Prime Minister Jiiiiii! Jab aapko khud comfortable lage tabhi—Chand apni marzi se hi chamakta hai 🌙🩷';
+    if (hasAnyWord(norm, ['board', 'boards', 'exam', 'exams', 'top', 'topper', 'padhai', 'study', 'marks', 'preboard'])) return 'Pre-Boards ho ya Boards, aapka focus aur dimaag dono top-tier hain—result khud bolega 📚🏆✨';
+    if (hasAnyWord(norm, ['miss', 'cute', 'blush', 'sweet', 'pyaar', 'love', 'care', 'dil', 'crush'])) return 'Hehe thoda sa sweet hona toh banta hai aaj—par asli credit aapki vibe ko jaata hai, Prime Minister Jiiiiii 🩷😊';
+    if (hasAnyWord(norm, ['cake', 'gift', 'gifts', '18', 'eighteen', 'birthday', 'bday', 'wish'])) return 'Officially 18! Cake cut karo, ek solid wish maango, aur yeh PoorviOS aapka first digital gift hai 🎂👑✨';
+    if (hasAnyWord(norm, ['thanks', 'thank', 'shukriya', 'thnx', 'ty', 'grateful'])) return 'Anytime, Prime Minister Jiiiiii! Aaj aapka din hai, bas poora enjoy karo ✨👑';
+    if (hasAnyWord(norm, ['funny', 'haha', 'lol', 'lmao', 'hehe', 'joke', 'mazak', 'masti'])) return 'Haha aapki timing kabhi miss nahi hoti! PM banne ke baad comedy quota double ho gaya hai 😂🩷';
+    return nextNonRepeatingFallback();
+  }
+  function initVoice() {
+    const btn = document.getElementById('btn-voice'); if (!btn) return;
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { btn.addEventListener('click', () => showToast('Voice typing not supported here — type or tap a reply!')); return; }
+    btn.addEventListener('click', () => {
+      if (isTyping) return;
+      try {
+        const rec = new SR(); rec.lang = 'en-IN'; rec.interimResults = false;
+        btn.classList.add('recording'); btn.textContent = 'Listening...';
+        rec.onresult = (e) => { const txt = (e.results[0][0].transcript || '').trim(); if (txt) sendPoorviMessage(txt, getSmartCustomReply(txt), null); };
+        rec.onerror = () => showToast('Could not hear clearly — try again!');
+        rec.onend = () => { btn.classList.remove('recording'); btn.textContent = '🎤 Bol kar'; };
+        rec.start();
+      } catch (e) { btn.classList.remove('recording'); btn.textContent = '🎤 Bol kar'; showToast('Microphone permission unavailable'); }
+    });
+  }
+  let photos = safeGet(STORAGE_PHOTOS, [null, null, null, null]);
+  if (!Array.isArray(photos) || photos.length !== 4) photos = [null, null, null, null];
+  function renderPolaroids() {
+    const grid = document.getElementById('polaroid-grid'); if (!grid) return; grid.innerHTML = '';
+    photos.forEach((src, idx) => {
+      const card = document.createElement('div'); card.className = 'polaroid';
+      const frame = document.createElement('div'); frame.className = 'polaroid-frame';
+      if (src) { const img = document.createElement('img'); img.src = src; img.alt = 'Memory ' + (idx + 1); frame.appendChild(img); } else frame.textContent = '📷+';
+      frame.addEventListener('click', () => { activePhotoIdx = idx; document.getElementById('photo-input').click(); });
+      const acts = document.createElement('div'); acts.className = 'polaroid-actions';
+      const rep = document.createElement('button'); rep.type = 'button'; rep.className = 'mini-btn'; rep.textContent = src ? 'Replace' : 'Upload';
+      rep.addEventListener('click', () => { activePhotoIdx = idx; document.getElementById('photo-input').click(); });
+      const rem = document.createElement('button'); rem.type = 'button'; rem.className = 'mini-btn'; rem.textContent = 'Remove';
+      rem.addEventListener('click', () => { photos[idx] = null; safeSet(STORAGE_PHOTOS, photos); renderPolaroids(); });
+      acts.appendChild(rep); acts.appendChild(rem); card.appendChild(frame); card.appendChild(acts); grid.appendChild(card);
+    });
+  }
+  function copyTextSafely(text) {
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      showToast('Copied! Ab WhatsApp/Chat pe paste karke bhej sakti ho 📋🩷');
+    } catch (e) { showToast('Select text manually to copy 🩷'); }
+  }
+  function initDiary() {
+    const title = document.getElementById('diary-title'), area = document.getElementById('diary-area'), count = document.getElementById('diary-count');
+    if (!title || !area || !count) return;
+    const saved = safeGet(STORAGE_DIARY, null);
+    if (saved) { title.value = saved.title || 'Hamari Journey — 21.12.2026'; area.value = saved.text || ''; }
+    const updateMeta = () => {
+      const t = area.value.trim(), words = t ? t.split(/\s+/).length : 0;
+      count.textContent = words + ' words • ' + area.value.length + ' chars';
+      safeSet(STORAGE_DIARY, { title: title.value, text: area.value });
+    };
+    updateMeta(); title.addEventListener('input', updateMeta); area.addEventListener('input', updateMeta);
+    document.querySelectorAll('.prompt-chip').forEach((ch) => { ch.addEventListener('click', () => { area.value += (area.value ? '\n\n' : '') + ch.dataset.prompt; updateMeta(); area.focus(); }); });
+    document.getElementById('btn-save-diary').addEventListener('click', () => { updateMeta(); burstConfetti(); showToast('Entry saved! 🩷✨'); });
+    document.getElementById('btn-copy-diary').addEventListener('click', () => { const c = area.value.trim(); if (!c) { showToast('Pehle kuch likho toh sahi, Prime Minister Jiiiiii! ✍️'); return; } copyTextSafely(title.value + '\n\n' + c); });
+  }
+  function printSection(mode) {
+    document.body.classList.remove('print-letter', 'print-journey'); document.body.classList.add(mode);
+    setTimeout(() => { window.print(); setTimeout(() => document.body.classList.remove('print-letter', 'print-journey'), 400); }, 100);
+  }
+  let gameRunning = false, gameScore = 0, bestScore = Number(safeGet(STORAGE_BEST, 0)) || 0, gameTime = 30.0, gameRAF = null, spawnTimer = null, basketPct = 50;
+  function startGame() {
+    const stage = document.getElementById('game-stage'), overlay = document.getElementById('game-overlay');
+    const scoreEl = document.getElementById('game-score'), bestEl = document.getElementById('game-best'), timerEl = document.getElementById('game-timer');
+    stage.querySelectorAll('.drop-item').forEach((d) => d.remove()); cancelAnimationFrame(gameRAF); clearInterval(spawnTimer);
+    gameRunning = true; gameScore = 0; gameTime = 30.0;
+    scoreEl.textContent = 'Score: 0'; bestEl.textContent = 'Best: ' + bestScore; timerEl.textContent = '30.0s'; overlay.style.display = 'none';
+    const items = [], treats = ['🎂', '👑', '🩷', '✨', '🍰'], stageW = stage.clientWidth || 360, stageH = stage.clientHeight || 360, basketW = 68, basketTop = stageH - 48, basketBottom = stageH - 12;
+    let last = performance.now();
+    spawnTimer = setInterval(() => {
+      if (!gameRunning) return;
+      const isBomb = Math.random() < 0.22, el = document.createElement('div');
+      el.className = 'drop-item'; el.textContent = isBomb ? '💣' : treats[Math.floor(Math.random() * treats.length)];
+      const x = 10 + Math.random() * Math.max(20, stageW - 44), y = -32;
+      el.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)'; stage.appendChild(el);
+      items.push({ el: el, x: x, y: y, vy: 195 + Math.random() * 145, bomb: isBomb });
+    }, 420);
+    function loop(now) {
+      if (!gameRunning) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      gameTime = Math.max(0, gameTime - dt); timerEl.textContent = gameTime.toFixed(1) + 's';
+      const basketCenterX = (basketPct / 100) * stageW, bLeft = basketCenterX - basketW / 2, bRight = basketCenterX + basketW / 2;
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i]; it.y += it.vy * dt; it.el.style.transform = 'translate3d(' + it.x + 'px, ' + it.y + 'px, 0)';
+        if (it.y + 30 >= basketTop && it.y <= basketBottom && it.x + 30 >= bLeft && it.x <= bRight) {
+          if (it.bomb) { gameScore = Math.max(0, gameScore - 15); playTone(170, 0.14, 'sawtooth'); }
+          else { gameScore += 10; playTone(620, 0.07); }
+          if (gameScore > bestScore) { bestScore = gameScore; safeSet(STORAGE_BEST, bestScore); bestEl.textContent = 'Best: ' + bestScore; }
+          scoreEl.textContent = 'Score: ' + gameScore; it.el.remove(); items.splice(i, 1);
+        } else if (it.y > stageH + 30) { it.el.remove(); items.splice(i, 1); }
+      }
+      if (gameTime <= 0) {
+        gameRunning = false; clearInterval(spawnTimer); burstConfetti(); overlay.style.display = 'flex';
+        overlay.innerHTML = '<div style="font-size:48px;">🏆👑</div><h3>Winner: Prime Minister Jiiiiii! 🩷</h3><p style="font-size:13.5px; font-weight:700; color:#3c1e2a;">Final Score: ' + gameScore + ' pts • Best: ' + bestScore + '</p><button id="btn-replay-game" class="primary-btn" style="max-width:190px;" type="button">Play 30s Again ↺</button>';
+        document.getElementById('btn-replay-game').addEventListener('click', startGame); return;
+      }
+      gameRAF = requestAnimationFrame(loop);
+    }
+    gameRAF = requestAnimationFrame(loop);
+  }
+  function initGameControls() {
+    const stage = document.getElementById('game-stage'), basket = document.getElementById('basket'), bestEl = document.getElementById('game-best');
+    if (bestEl) bestEl.textContent = 'Best: ' + bestScore;
+    const moveTo = (clientX) => { const rect = stage.getBoundingClientRect(); let pct = Math.max(10, Math.min(90, ((clientX - rect.left) / rect.width) * 100)); basketPct = pct; basket.style.left = pct + '%'; };
+    stage.addEventListener('pointermove', (e) => { if (gameRunning) moveTo(e.clientX); });
+    stage.addEventListener('pointerdown', (e) => { if (gameRunning) moveTo(e.clientX); });
+    document.getElementById('btn-start-game').addEventListener('click', startGame);
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    initCanvas(); updateClocks(); setInterval(updateClocks, 1000); startBootTimer();
+    document.getElementById('btn-skip-boot').addEventListener('click', skipBoot);
+    document.getElementById('btn-preview-day').addEventListener('click', (e) => { preview21Dec = !preview21Dec; e.currentTarget.classList.toggle('active', preview21Dec); if (preview21Dec) burstConfetti(); updateClocks(); });
+    document.getElementById('btn-lock').addEventListener('click', () => { pinBuffer = ''; renderDots(false); showScreen('screen-lock'); });
+    document.getElementById('btn-hint').addEventListener('click', () => { document.getElementById('hint-text').textContent = 'Clue: Special date in DDMMYY format 🎂'; });
+    document.getElementById('numpad').addEventListener('click', (e) => { const btn = e.target.closest('[data-key]'); if (btn) handlePinKey(btn.dataset.key); });
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('screen-lock').classList.contains('active')) return;
+      if (/^[0-9]$/.test(e.key)) handlePinKey(e.key); if (e.key === 'Backspace') handlePinKey('B'); if (e.key === 'Escape') handlePinKey('C');
+    });
+    document.querySelectorAll('[data-open]').forEach((btn) => { btn.addEventListener('click', () => { showScreen(btn.dataset.open); if (btn.dataset.open === 'screen-chat') renderChat(); if (btn.dataset.open === 'screen-journey') renderPolaroids(); }); });
+    document.getElementById('btn-pdf-tile').addEventListener('click', () => { showScreen('screen-letter'); printSection('print-letter'); });
+    document.getElementById('btn-clear-chat').addEventListener('click', () => { clearTimeout(typingTimer); isTyping = false; chatState = createFreshChatState(); safeSet(STORAGE_CHAT, chatState); renderChat(); showToast('Chat reset! ✨'); });
+    const cf = document.getElementById('custom-chat-form'), ci = document.getElementById('custom-chat-input');
+    if (cf && ci) cf.addEventListener('submit', (e) => { e.preventDefault(); const val = ci.value.trim(); if (!val || isTyping) return; ci.value = ''; sendPoorviMessage(val, getSmartCustomReply(val), null); });
+    document.querySelectorAll('.sticker-btn').forEach((b) => { b.addEventListener('click', () => { if (isTyping) return; const st = b.dataset.sticker; sendPoorviMessage(st, STICKER_REPLIES[st] || 'Pyaara sticker, Prime Minister Jiiiiii! 🩷✨', null); }); });
+    document.getElementById('photo-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const reader = new FileReader(); reader.onload = () => { photos[activePhotoIdx] = reader.result; safeSet(STORAGE_PHOTOS, photos); renderPolaroids(); showToast('Photo uploaded! 🌙🩷'); };
+      reader.readAsDataURL(file); e.target.value = '';
+    });
+    document.getElementById('candle-strip').addEventListener('click', () => {
+      const icon = document.getElementById('candle-icon'), txt = document.getElementById('candle-text'), blown = icon.classList.toggle('out');
+      if (blown) { txt.textContent = 'Wish made! Happy 18th Birthday, Poorvi ✨🩷'; burstConfetti(); playTone(720, 0.25); }
+      else txt.textContent = 'Tap to blow out your 18th candle & make a wish ✨';
+    });
+    document.getElementById('btn-print-letter').addEventListener('click', () => printSection('print-letter'));
+    document.getElementById('btn-print-diary').addEventListener('click', () => printSection('print-journey'));
+    renderChat(); initVoice(); renderPolaroids(); initDiary(); initGameControls();
+  });
+})();
+</script>
+</body>
+</html>
